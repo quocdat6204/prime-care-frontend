@@ -32,3 +32,5 @@ dist-ssr/
 *.njsproj
 *.sln
 *.sw?
+# Browser test screenshots
+tests/xray-*.png

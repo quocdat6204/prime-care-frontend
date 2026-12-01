@@ -40,6 +40,32 @@ export async function uploadFile(file, folder = 'avatars', bucket = defaultBucke
   return urlData.publicUrl;
 }
 
+// Phim X-quang nằm trong thư mục 'x-ray' của bucket chung (dental-assets), không phải bucket riêng
+const xrayBucket = import.meta.env.VITE_SUPABASE_XRAY_BUCKET || defaultBucket;
+const xrayFolder = import.meta.env.VITE_SUPABASE_XRAY_FOLDER || 'x-ray';
+
+/**
+ * Upload phim X-quang vào <bucket>/x-ray/appointments/<lịch khám>/<mã ngẫu nhiên>.<đuôi>.
+ * Tên file là mã ngẫu nhiên, KHÔNG dùng tên file gốc (tên phim thường chứa tên bệnh nhân).
+ * @param {File} file - Ảnh JPG/PNG đã được phân tích
+ * @param {number|string} appointmentId - Lịch khám gắn với phim
+ * @returns {Promise<string>} publicUrl - backend kiểm tra link này và so với ảnh đã phân tích
+ */
+export async function uploadXrayImage(file, appointmentId) {
+  const ext = file.type === 'image/png' ? 'png' : 'jpg';
+  const path = `${xrayFolder}/appointments/${appointmentId}/${crypto.randomUUID()}.${ext}`;
+
+  const { data, error } = await supabase.storage
+    .from(xrayBucket)
+    .upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+
+  if (error) {
+    throw new Error(`Tải phim lên thất bại: ${error.message || 'Lỗi không xác định'}`);
+  }
+
+  return supabase.storage.from(xrayBucket).getPublicUrl(data.path).data.publicUrl;
+}
+
 /**
  * Xóa file trên Supabase Storage
  * @param {string} fileUrl - URL đầy đủ hoặc path tương đối

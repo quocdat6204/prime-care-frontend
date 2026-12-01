@@ -1,3 +1,4 @@
+import AppointmentXrayTab from '../../components/xray/AppointmentXrayTab';
 import { useState, useEffect, useRef } from 'react';
 import {
   X, Calendar, Clock, User, Stethoscope, FileText, Pill, Receipt,
@@ -39,7 +40,10 @@ const invoiceStatusMap = {
   CANCELLED: { label: 'Đã hủy', color: '#dc2626', bg: '#fee2e2' },
 };
 
-export default function AppointmentDetailModal({ appointmentId, onClose, onRefreshParent, zIndex = 1300 }) {
+export default function AppointmentDetailModal({ appointmentId, onClose: requestClose, onRefreshParent, zIndex = 1300 }) {
+  const [xrayCount, setXrayCount] = useState(0);
+  const [xrayDirty, setXrayDirty] = useState(false);
+  const onClose = () => { if (!xrayDirty || window.confirm('Phim đang phân tích hoặc có thay đổi chưa lưu. Đóng hồ sơ?')) requestClose(); };
   const toast = useToast();
   const { role, user } = useAuth();
   const isDoctor = role === 'DOCTOR';
@@ -753,10 +757,12 @@ export default function AppointmentDetailModal({ appointmentId, onClose, onRefre
                 </span>
               </button>
             )}
+          {isDoctor && <button type="button" onClick={() => setActiveTab('xray')} style={{padding:12,border:0,borderBottom:activeTab==='xray'?'2px solid #2563eb':'1px solid #e2e8f0',color:'#2563eb',background:activeTab==='xray'?'#eff6ff':'white'}}>Phim X-quang & AI {xrayCount}</button>}
           </div>
 
+          {isDoctor && apt.patientId && <AppointmentXrayTab key={appointmentId} appointment={apt} session={session} userId={user?.id} visible={activeTab==='xray'} onCountChange={setXrayCount} onDirtyChange={setXrayDirty}/>}
           {/* Modal Body / Tab Content */}
-          <div style={{ padding: 24, flex: 1, overflowY: 'auto' }}>
+          <div style={{ padding: 24, flex: 1, overflowY: 'auto', display: activeTab === 'xray' ? 'none' : undefined }}>
             {loading ? (
               <div style={{ padding: 48, textAlign: 'center' }}>
                 <div className="spinner" style={{ margin: '0 auto' }} />

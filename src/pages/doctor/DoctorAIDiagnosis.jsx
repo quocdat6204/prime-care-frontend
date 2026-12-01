@@ -1,3 +1,4 @@
+import SharedXrayCanvas from '../../components/xray/XrayCanvas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Sparkles, Upload, RefreshCw, Copy, Check, ShieldAlert, AlertTriangle, Download,
@@ -411,51 +412,11 @@ export default function DoctorAIDiagnosis() {
 
 // Ảnh phim kèm khung vẽ bằng SVG. Khung bọc co theo đúng kích thước ảnh hiển thị, viewBox = kích thước ảnh gốc
 // nên toạ độ bbox dùng trực tiếp, không cần quy đổi.
-function XrayCanvas({ src, result, boxes, hoverIdx, setHoverIdx, showLabels, analyzing, maxHeight, bare = false }) {
-  const W = result?.image_width;
-  const H = result?.image_height;
-  const fontSize = W ? Math.max(14, W / 85) : 14;
-
-  return (
-    <div style={{ background: bare ? 'transparent' : '#0f172a', padding: bare ? 0 : 12, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-      <div style={{ position: 'relative', display: 'inline-block', maxWidth: '100%', lineHeight: 0 }}>
-        <img src={src} alt="Phim X-quang"
-          style={{ display: 'block', maxWidth: '100%', maxHeight, width: 'auto', height: 'auto', borderRadius: bare ? 6 : 4 }} />
-        {result && (
-          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-            {boxes.map((d) => {
-              const [x1, y1, x2, y2] = d.bbox_xyxy;
-              const color = CLASS_COLORS[d.class_id];
-              const active = hoverIdx === d.idx;
-              const dim = hoverIdx !== null && !active;
-              const label = `${d.name_vi} ${fmtScore(d.score)}`;
-              const labelY = Math.max(0, y1 - fontSize * 1.35);
-              return (
-                <g key={d.idx} opacity={dim ? 0.25 : 1} onMouseEnter={() => setHoverIdx(d.idx)} onMouseLeave={() => setHoverIdx(null)}>
-                  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill={active ? `${color}33` : 'transparent'}
-                    stroke={color} strokeWidth={active ? 3.5 : 2} vectorEffect="non-scaling-stroke"
-                    strokeDasharray={d.score >= STRONG_SCORE ? undefined : '6 4'} />
-                  {(showLabels || active) && (
-                    <>
-                      <rect x={x1} y={labelY} width={label.length * fontSize * 0.56 + fontSize * 0.6} height={fontSize * 1.35} fill={color} rx={3} />
-                      <text x={x1 + fontSize * 0.3} y={labelY + fontSize * 1.02} fill="#fff" fontSize={fontSize} fontWeight={700} fontFamily="sans-serif">
-                        {label}
-                      </text>
-                    </>
-                  )}
-                  <title>{`${d.name_vi} (${d.class}) – độ tin cậy ${fmtScore(d.score)}`}</title>
-                </g>
-              );
-            })}
-          </svg>
-        )}
-        {analyzing && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(15, 23, 42, 0.6)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.4 }}>
-            <div className="spinner" style={{ borderColor: '#ffffff', borderTopColor: 'transparent', width: 40, height: 40 }} />
-            <span style={{ color: '#ffffff', fontWeight: 700, fontSize: '0.9rem', marginTop: 12 }}>Mô hình đang phân tích phim...</span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+function XrayCanvas({ src, result, boxes, hoverIdx, setHoverIdx, showLabels, analyzing, maxHeight }) {
+  return <div style={{position:'relative',maxHeight,overflow:'auto',background:'#0f172a'}}>
+    <SharedXrayCanvas src={src} width={result?.image_width} height={result?.image_height}
+      boxes={(boxes || []).map(b=>({...b,id:String(b.idx)}))}
+      focus={hoverIdx == null ? null : String(hoverIdx)} onFocus={id=>setHoverIdx(id == null ? null : Number(id))} showLabels={showLabels}/>
+    {analyzing && <div style={{position:'absolute',inset:0,display:'grid',placeItems:'center',background:'#0f172aaa',color:'white'}}>Mô hình đang phân tích phim…</div>}
+  </div>;
 }

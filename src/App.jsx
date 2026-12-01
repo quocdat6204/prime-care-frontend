@@ -22,6 +22,7 @@ import PatientProfile from './pages/patient/PatientProfile';
 import DoctorDashboard from './pages/doctor/DoctorDashboard';
 import DoctorProfile from './pages/doctor/DoctorProfile';
 import DoctorAIDiagnosis from './pages/doctor/DoctorAIDiagnosis';
+import DoctorPatients from './pages/doctor/DoctorPatients';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import UserManagement from './pages/admin/UserManagement';
 import AdminProfile from './pages/admin/AdminProfile';
@@ -197,6 +198,16 @@ export default function App() {
               <ProtectedRoute allowedRoles={['DOCTOR']} onOpenLogin={openLogin}>
                 <DashboardLayout>
                   <DoctorAIDiagnosis />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/doctor/patients"
+            element={
+              <ProtectedRoute allowedRoles={['DOCTOR']} onOpenLogin={openLogin}>
+                <DashboardLayout>
+                  <DoctorPatients />
                 </DashboardLayout>
               </ProtectedRoute>
             }
