@@ -4,7 +4,7 @@ import {
   X, Calendar, Clock, User, Stethoscope, FileText, Pill, Receipt,
   Upload, ExternalLink, CheckCircle2, AlertCircle, RefreshCw, Eye,
   CreditCard, Loader, ChevronRight, FileCheck, AlertTriangle, Play,
-  Plus, Trash2, Phone, Mail, MapPin, UserCheck, Banknote
+  Plus, Trash2, Phone, Mail, MapPin, UserCheck, Banknote, ScanLine
 } from 'lucide-react';
 import { clinicService } from '../../services/clinicService';
 import { paymentService } from '../../services/paymentService';
@@ -757,7 +757,43 @@ export default function AppointmentDetailModal({ appointmentId, onClose: request
                 </span>
               </button>
             )}
-          {(isDoctor || isAdmin) && <button type="button" onClick={() => setActiveTab('xray')} style={{padding:12,border:0,borderBottom:activeTab==='xray'?'2px solid #2563eb':'1px solid #e2e8f0',color:'#2563eb',background:activeTab==='xray'?'#eff6ff':'white'}}>{isAdmin ? 'Lịch sử X-quang' : 'Phim X-quang & AI'} {xrayCount}</button>}
+            {/* Tab phim X-quang: bác sĩ phân tích và lưu phim; admin chỉ xem lịch sử */}
+            {(isDoctor || isAdmin) && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('xray')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '12px 18px',
+                  border: 'none',
+                  background: 'none',
+                  cursor: 'pointer',
+                  fontWeight: activeTab === 'xray' ? 700 : 500,
+                  color: activeTab === 'xray' ? '#7c3aed' : 'var(--gray-600)',
+                  borderBottom: activeTab === 'xray' ? '2px solid #7c3aed' : '2px solid transparent',
+                  marginBottom: -2,
+                  fontSize: '0.875rem',
+                  transition: 'all 0.2s',
+                }}
+              >
+                <ScanLine size={16} />
+                <span>{isAdmin ? 'Lịch sử X-quang' : 'Phim X-quang & AI'}</span>
+                <span
+                  style={{
+                    background: activeTab === 'xray' ? '#ede9fe' : '#f1f5f9',
+                    color: activeTab === 'xray' ? '#6d28d9' : '#64748b',
+                    padding: '2px 7px',
+                    borderRadius: 12,
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {xrayCount}
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Admin: chỉ xem phim và nhận xét (không tải phim, không sửa - backend cũng chặn) */}
