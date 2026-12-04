@@ -757,10 +757,11 @@ export default function AppointmentDetailModal({ appointmentId, onClose: request
                 </span>
               </button>
             )}
-          {isDoctor && <button type="button" onClick={() => setActiveTab('xray')} style={{padding:12,border:0,borderBottom:activeTab==='xray'?'2px solid #2563eb':'1px solid #e2e8f0',color:'#2563eb',background:activeTab==='xray'?'#eff6ff':'white'}}>Phim X-quang & AI {xrayCount}</button>}
+          {(isDoctor || isAdmin) && <button type="button" onClick={() => setActiveTab('xray')} style={{padding:12,border:0,borderBottom:activeTab==='xray'?'2px solid #2563eb':'1px solid #e2e8f0',color:'#2563eb',background:activeTab==='xray'?'#eff6ff':'white'}}>{isAdmin ? 'Lịch sử X-quang' : 'Phim X-quang & AI'} {xrayCount}</button>}
           </div>
 
-          {isDoctor && apt.patientId && <AppointmentXrayTab key={appointmentId} appointment={apt} session={session} userId={user?.id} visible={activeTab==='xray'} onCountChange={setXrayCount} onDirtyChange={setXrayDirty}/>}
+          {/* Admin: chỉ xem phim và nhận xét (không tải phim, không sửa - backend cũng chặn) */}
+          {(isDoctor || isAdmin) && apt.patientId && <AppointmentXrayTab key={appointmentId} appointment={apt} session={session} userId={user?.id} visible={activeTab==='xray'} onCountChange={setXrayCount} onDirtyChange={setXrayDirty}/>}
           {/* Modal Body / Tab Content */}
           <div style={{ padding: 24, flex: 1, overflowY: 'auto', display: activeTab === 'xray' ? 'none' : undefined }}>
             {loading ? (
