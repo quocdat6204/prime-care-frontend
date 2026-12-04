@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { xrayService } from '../../services/xrayService';
 import { uploadXrayImage } from '../../services/supabaseService';
 import { getErrorMessage } from '../../utils/errorMessage';
+import { generateUuid } from '../../utils/uuid';
 import XrayCanvas, { CountChips } from './XrayCanvas';
 import XrayComparison from './XrayComparison';
 import { CLASSES, COLORS, counts, fmtDate } from './xrayAnnotations';
@@ -23,13 +24,13 @@ export default function XrayViewer({initial, patientId, appointmentId, examDate,
   const close=()=>{if(busy)return; if(!dirty || window.confirm('Dữ liệu chưa lưu sẽ mất. Đóng màn hình?'))onClose();};
   useEffect(()=>{const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);});
   const changeBoxes=next=>{setBoxes(next);setDirty(true);};
-  const add=box=>{changeBoxes([...boxes,{id:crypto.randomUUID(),class_id:classId,bbox_xyxy:box,source:'doctor',score:null,excluded:false}]);setDrawing(false);};
+  const add=box=>{changeBoxes([...boxes,{id:generateUuid(),class_id:classId,bbox_xyxy:box,source:'doctor',score:null,excluded:false}]);setDrawing(false);};
   const save=async()=>{
     if(saving.current)return; saving.current=true;setBusy(true);setError('');
     try{
       if(initial.id){await xrayService.updateImage(initial.id,{annotations:boxes,doctorNote:note,version:initial.version});}
       else {
-        if(!pending.current){pending.current={file:initial.file,appointmentId,capturedDate:examDate,saveRequestId:crypto.randomUUID(),analysisReceipt:initial.analysisReceipt,annotations:boxes,doctorNote:note};setPendingSave(true);}
+        if(!pending.current){pending.current={file:initial.file,appointmentId,capturedDate:examDate,saveRequestId:generateUuid(),analysisReceipt:initial.analysisReceipt,annotations:boxes,doctorNote:note};setPendingSave(true);}
         // Frontend tự tải phim lên Supabase (một lần); bấm lưu lại sau lỗi thì dùng lại đúng link cũ
         if(!pending.current.imageUrl){pending.current={...pending.current,imageUrl:await uploadXrayImage(initial.file,appointmentId)};}
         await xrayService.saveImage(pending.current);

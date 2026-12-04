@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { generateUuid } from '../utils/uuid';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -53,7 +54,7 @@ const xrayFolder = import.meta.env.VITE_SUPABASE_XRAY_FOLDER || 'x-ray';
  */
 export async function uploadXrayImage(file, appointmentId) {
   const ext = file.type === 'image/png' ? 'png' : 'jpg';
-  const path = `${xrayFolder}/appointments/${appointmentId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${xrayFolder}/appointments/${appointmentId}/${generateUuid()}.${ext}`;
 
   const { data, error } = await supabase.storage
     .from(xrayBucket)
